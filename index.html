@@ -1,127 +1,901 @@
-<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>App do Pet — Luna</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1220;color:#e8eef7}
-header{padding:22px 18px 10px;max-width:1100px;margin:auto}h1{margin:0 0 6px;font-size:28px}.sub{color:#9fb0c3;margin:0}
-main{max-width:1100px;margin:auto;padding:14px 18px 40px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.card{background:#131c2e;border:1px solid #22314d;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.card h3{margin:0 0 8px}.big{font-size:28px;font-weight:800;color:#5eead4}.muted{color:#9fb0c3;font-size:14px}
-.bar{height:12px;background:#22314d;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#38bdf8)}
-button,input,select,textarea{background:#0f172a;color:#e8eef7;border:1px solid #334155;border-radius:10px;padding:10px 12px;font:inherit}
-button{background:#0d9488;border-color:#0d9488;font-weight:700;cursor:pointer}button.ghost{background:transparent}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
-table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #22314d;text-align:left}
-.badge{display:inline-block;padding:3px 9px;border-radius:99px;background:#134e4a;color:#5eead4;font-size:12px;font-weight:700}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.item{background:#0f172a;border:1px solid #22314d;border-radius:12px;padding:12px;margin:10px 0}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button{background:#131c2e;border-color:#334155}.tabs button.on{background:#0d9488}
-label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #1e293b}label input{width:auto;margin-top:3px}
-a{color:#5eead4}footer{color:#64748b;text-align:center;padding:20px;font-size:13px}
-@media(max-width:560px){h1{font-size:23px}.big{font-size:23px}}
-</style><style>
-
-/* === Paridade visual (gradiente escuro) & Mobile (44px, formulários em coluna) === */
-html, body {
-  min-height: 100vh;
-}
-body {
-  background-color: #0b1220;
-  background-image:
-    radial-gradient(ellipse 80% 55% at 15% -10%, rgba(16, 185, 129, 0.22), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 88% 8%, rgba(20, 184, 166, 0.16), transparent 58%),
-    linear-gradient(165deg, #0b1220 0%, #0f1b2e 55%, #09131c 100%) !important;
-  background-attachment: fixed;
-}
-button, .btn, [role="button"], input[type="submit"], input[type="button"] {
-  min-height: 44px;
-}
-input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  min-height: 22px;
-  cursor: pointer;
-  accent-color: #10b981;
-}
-.table-wrap, .table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-table {
-  max-width: 100%;
-}
-@media (max-width: 600px) {
-  form, .form-row, .inline-form, .add-form {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 10px !important;
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Aplicativo do Pet — Luna (dados fictícios)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#f4f8f5; --surface:#ffffff; --surface-alt:#e9f2ec;
+    --text:#14201c; --dim:#5c6f68; --border:#d9e6dd;
+    --accent:#0e5a4d; --on-accent:#ffffff;
+    --coral:#e85d3d; --on-coral:#ffffff;
+    --amber:#b97a14; --amber-bg:#fdf3df;
+    --radius:20px;
   }
-  form input:not([type="checkbox"]):not([type="radio"]),
-  form select,
-  form textarea,
-  form button,
-  .form-row input,
-  .form-row select,
-  .form-row button {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    min-height: 44px !important;
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0d1512; --surface:#17211c; --surface-alt:#1e2b24;
+      --text:#eef5f0; --dim:#9db3a8; --border:#2a3a32;
+      --accent:#2ea88c; --on-accent:#06231c;
+      --coral:#ff7a59; --on-coral:#2b0f08;
+      --amber:#e8b45a; --amber-bg:#2e2614;
+    }
   }
-  table {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    white-space: nowrap;
-  }
-}
-
-
-/* Igualar alturas dos cartões de perfil e remédios */
-.grid, .cards, .dashboard-grid, .pet-grid {
-  align-items: stretch;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer;border:0;background:none;color:inherit;min-height:2.5rem}
+  button:disabled{opacity:.6;cursor:default}
+  svg{display:block;flex:none}
+  .font-display{font-family:"Nunito",system-ui,sans-serif}
+  main{width:100%;max-width:42rem;margin:0 auto;padding:0 1rem;
+    padding-bottom:calc(2.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* cabeçalho */
+  header{padding-top:1.25rem}
+  .hero{border-radius:28px;background:var(--accent);color:var(--on-accent);padding:1.25rem}
+  .hero-top{display:flex;align-items:center;gap:1rem}
+  .hero-avatar{display:flex;height:4rem;width:4rem;flex:none;align-items:center;justify-content:center;
+    border-radius:9999px;background:rgba(255,255,255,.2)}
+  .hero h1{margin:0;font-size:1.875rem;line-height:1.2;font-weight:900}
+  .hero-sub{margin:0;font-size:.875rem;line-height:1.25rem;font-weight:600;opacity:.9}
+  .hero-stats{margin-top:1.25rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center}
+  .hero-stat{border-radius:1rem;background:rgba(255,255,255,.15);padding:.75rem .5rem;min-width:0}
+  .hero-stat .v{margin:0;font-size:clamp(.95rem,4.2vw,1.25rem);line-height:1.4;font-weight:900;white-space:nowrap}
+  .hero-stat .l{margin:0;font-size:.75rem;line-height:1rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:.025em;opacity:.85}
+  .notice{margin:1rem 0 0;border-radius:1rem;background:var(--surface-alt);
+    padding:.75rem 1rem;font-size:.875rem;line-height:1.25rem;font-weight:600}
+  /* seções */
+  section{margin-top:2rem}
+  section.first{margin-top:1.75rem}
+  .section-head{margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .section-head h2{margin:0;display:flex;align-items:center;gap:.5rem;
+    font-size:1.25rem;line-height:1.75rem;font-weight:800}
+  .section-head h2 .ic{color:var(--accent);display:flex}
+  .add-btn{display:flex;align-items:center;gap:.25rem;border-radius:9999px;
+    background:var(--surface-alt);padding:.375rem .75rem;font-size:.875rem;font-weight:700;color:var(--accent)}
+  .empty{margin:0;border-radius:var(--radius);background:var(--surface);padding:1rem;color:var(--dim)}
+  .stack>*+*{margin-top:.75rem}
+  .stack-sm>*+*{margin-top:.5rem}
+  .card{border-radius:var(--radius);background:var(--surface);padding:1rem}
+  /* formulários */
+  form.shell{margin-bottom:1rem;border-radius:var(--radius);border:1px solid var(--border);
+    background:var(--surface);padding:1rem}
+  form.shell h3{margin:0 0 .75rem;font-size:1.125rem;line-height:1.75rem;font-weight:800}
+  form.shell .fields>*+*{margin-top:.75rem}
+  .field label{display:block;font-size:.875rem;font-weight:600;color:var(--dim);margin-bottom:.25rem}
+  .input{width:100%;min-height:2.5rem;border-radius:.75rem;border:1px solid var(--border);
+    background:var(--surface);padding:.5rem .75rem;font-size:1rem;color:var(--text);outline:none}
+  .input:focus{border-color:var(--accent)}
+  textarea.input{min-height:6rem;resize:vertical}
+  textarea.input.short{min-height:5rem}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+  .grid-pay{display:grid;grid-template-columns:1fr;gap:.75rem}
+  @media (min-width:640px){.grid-pay{grid-template-columns:repeat(2,1fr)}}
+  .form-error{margin:.75rem 0 0;font-size:.875rem;font-weight:600;color:var(--coral)}
+  .form-hint{margin:0;font-size:.875rem;color:var(--dim)}
+  .form-actions{display:flex;gap:.5rem;padding-top:1rem}
+  .btn-submit{flex:1;border-radius:9999px;background:var(--accent);padding:.625rem 1rem;
+    font-weight:700;color:var(--on-accent)}
+  .btn-cancel{border-radius:9999px;background:var(--surface-alt);padding:.625rem 1rem;
+    font-weight:700;color:var(--dim)}
+  /* exclusão em dois passos */
+  .icon-btn{display:flex;height:2.5rem;width:2.5rem;flex:none;align-items:center;justify-content:center;
+    border-radius:9999px;color:var(--dim)}
+  .confirm-del{display:flex;align-items:center;gap:.25rem;flex:none}
+  .confirm-del .yes{border-radius:9999px;background:var(--coral);padding:.375rem .75rem;
+    font-size:.875rem;font-weight:700;color:var(--on-coral)}
+  /* remédios */
+  .med-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+  .med-head h3{margin:0;font-size:1.125rem;line-height:1.4;font-weight:800}
+  .med-meta{margin:.125rem 0 0;font-size:.875rem;font-weight:600;color:var(--dim)}
+  .med-inst{margin:.25rem 0 0;font-size:.875rem;color:var(--dim)}
+  .med-count-row{margin-top:1rem;display:flex;align-items:flex-end;justify-content:space-between;gap:.5rem}
+  .med-count{margin:0;font-size:1.875rem;line-height:1;font-weight:900}
+  .med-count span{font-size:1.125rem;font-weight:800;color:var(--dim)}
+  .med-status{margin:0;display:flex;align-items:center;justify-content:flex-end;gap:.375rem;font-size:.875rem;font-weight:700;color:var(--dim);text-align:right;min-width:0}
+  .med-status.complete{color:var(--accent)}
+  .med-status.overdue{color:var(--coral)}
+  .progress{margin-top:.5rem;height:.75rem;overflow:hidden;border-radius:9999px;background:var(--surface-alt)}
+  .progress>i{display:block;height:100%;border-radius:9999px;background:var(--accent);transition:width .3s ease}
+  .last-doses{margin:.75rem 0 0;font-size:.875rem;color:var(--dim)}
+  .med-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+  .btn-give{display:flex;flex:1;align-items:center;justify-content:center;gap:.5rem;
+    border-radius:9999px;background:var(--coral);padding:.75rem 1.25rem;
+    font-size:1rem;font-weight:800;color:var(--on-coral)}
+  .btn-soft{display:flex;align-items:center;gap:.375rem;border-radius:9999px;
+    background:var(--surface-alt);padding:.75rem 1rem;font-size:.875rem;font-weight:700;color:var(--dim)}
+  .finished{margin-top:.75rem}
+  .finished .row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+    border-radius:var(--radius);background:var(--surface);padding:.75rem 1rem;opacity:.75}
+  .finished p{margin:0;font-size:.875rem;font-weight:600}
+  .btn-reactivate{flex:none;border-radius:9999px;background:var(--surface-alt);
+    padding:.375rem .75rem;font-size:.875rem;font-weight:700;color:var(--accent)}
+  /* pendências */
+  .task{display:flex;align-items:flex-start;gap:.75rem;border-radius:var(--radius);padding:1rem;background:var(--amber-bg)}
+  .task.done{background:var(--surface);opacity:.7}
+  .task-check{margin-top:.125rem;display:flex;height:2.5rem;width:2.5rem;flex:none;align-items:center;justify-content:center;
+    border-radius:9999px;border:2px solid var(--amber);background:transparent;color:transparent;padding:0}
+  .task.done .task-check{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+  .task-main{min-width:0;flex:1}
+  .task-title{margin:0;font-weight:600;line-height:1.375;overflow-wrap:anywhere}
+  .task.done .task-title{text-decoration:line-through}
+  .task-detail{margin:.25rem 0 0;font-size:.875rem;line-height:1.5;color:var(--dim)}
+  .task-due{margin:.25rem 0 0;font-size:.875rem;font-weight:600;color:var(--amber)}
+  /* gastos */
+  .exp-summary{margin-bottom:.75rem}
+  .exp-totals{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem}
+  .exp-label{margin:0;font-size:.875rem;font-weight:600;color:var(--dim)}
+  .exp-total{margin:0;font-size:2.25rem;line-height:1.2;font-weight:900}
+  .exp-month{text-align:right}
+  .exp-month .v{margin:0;font-size:1.5rem;line-height:1.3;font-weight:800;color:var(--accent)}
+  .pay-chips{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem}
+  .pay-chip{display:flex;align-items:center;gap:.375rem;border-radius:9999px;background:var(--surface-alt);
+    padding:.375rem .75rem;font-size:.875rem;font-weight:700}
+  .pay-chip .ic{color:var(--accent);display:flex}
+  .expense{display:flex;align-items:flex-start;gap:.5rem}
+  .expense-main{min-width:0;flex:1}
+  .expense-desc{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .expense-meta{margin:.125rem 0 0;font-size:.875rem;color:var(--dim)}
+  .expense-note{margin:.25rem 0 0;font-size:.875rem;color:var(--dim)}
+  .expense-amount{margin:0;flex:none;font-size:1.125rem;font-weight:800}
+  /* linha do tempo */
+  .event{display:flex;align-items:flex-start;gap:.75rem}
+  .event-icon{display:flex;height:2.75rem;width:2.75rem;flex:none;align-items:center;justify-content:center;
+    border-radius:9999px;background:var(--surface-alt);color:var(--accent)}
+  .event-main{min-width:0;flex:1}
+  .event-title{margin:0;font-weight:600;line-height:1.375;overflow-wrap:anywhere}
+  .event-meta{margin:.125rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;
+    font-size:.875rem;color:var(--dim)}
+  .status-chip{border-radius:9999px;padding:.125rem .5rem;font-size:.75rem;font-weight:700;
+    background:var(--amber-bg);color:var(--amber)}
+  .status-chip.feito{background:var(--surface-alt);color:var(--accent)}
+  .event-desc{margin:.375rem 0 0;font-size:.875rem;line-height:1.6;color:var(--dim)}
+  /* perfil */
+  dl.profile{margin:0}
+  dl.profile>*+*{margin-top:.75rem}
+  .profile-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+  .profile-row dt{display:flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:600;color:var(--dim)}
+  .profile-row dt .ic{color:var(--accent);display:flex}
+  .profile-row dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+  .profile-row dd.big{font-size:1.125rem;font-weight:800}
+  .profile-row dd.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.875rem}
+  .profile-notes dt{font-size:.875rem;font-weight:600;color:var(--dim)}
+  .profile-notes dd{margin:.25rem 0 0;font-size:.875rem;line-height:1.6}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body><header><h1>App do Pet — Luna</h1><p class="sub">Perfil, remédios, gastos e linha do tempo de um pet fictício chamado Luna.</p></header>
-<main>
-<div class="grid">
- <div class="card"><h3>🐶 Luna (exemplo)</h3><p class="muted">Vira-lata • 2 anos • 12 kg<br>Ração de exemplo, 2x ao dia<br>Plano pet de exemplo</p></div>
- <div class="card"><h3>Gastos do mês (exemplo)</h3><div class="big" id="total">R$ 0,00</div><p class="muted">Somando os lançamentos abaixo</p></div>
-</div>
-<div class="card" style="margin-top:14px"><h3>Remédios de hoje (exemplo)</h3><div id="meds"></div></div>
-<div class="card" style="margin-top:14px"><h3>Novo gasto</h3>
-<div class="row"><input id="desc" placeholder="Descrição (ex.: Banho)">
-<input id="val" type="number" step="0.01" placeholder="Valor">
-<button onclick="addExp()">Adicionar</button></div><div id="exps"></div></div>
-<div class="card" style="margin-top:14px"><h3>Linha do tempo (exemplo)</h3>
-<div class="item">Consulta de rotina — tudo certo</div>
-<div class="item">Vacina anual aplicada</div>
-<div class="item">Banho e tosa</div></div>
-</main>
-<footer>Projeto de demonstração — todos os dados exibidos são fictícios, apenas para exemplo.</footer>
+<body>
+<main id="app"></main>
+
 <script>
-const KEY='pet-demo-v1';
-let st=JSON.parse(localStorage.getItem(KEY)||'null')||{
- meds:[{t:'Vitamina de exemplo — manhã',done:false},{t:'Antipulgas de exemplo — mensal',done:false}],
- exps:[{desc:'Ração (exemplo)',val:120},{desc:'Banho (exemplo)',val:60}]};
-const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-function save(){localStorage.setItem(KEY,JSON.stringify(st))}
-function render(){meds.innerHTML=st.meds.map((m,i)=>
- `<label><input type="checkbox" ${m.done?'checked':''} onchange="st.meds[${i}].done=this.checked;save()"><span>${m.t}</span></label>`).join('');
- exps.innerHTML=st.exps.map((e,i)=>`<div class="item"><b>${e.desc}</b> — ${fmt(+e.val)}
- <button class="ghost" onclick="delExp(${i})">Excluir</button></div>`).join('');
- total.textContent=fmt(st.exps.reduce((s,e)=>s+ +e.val,0))}
-function addExp(){const d=desc.value.trim(),v=parseFloat(val.value);
- if(!d||!v)return alert('Preencha descrição e valor.');
- st.exps.unshift({desc:d,val:v});desc.value='';val.value='';save();render()}
-function delExp(i){st.exps.splice(i,1);save();render()}
-render();
-</script></body></html>
+(function(){
+  "use strict";
+  var KEY = "luna-pet-original-ficticio-v1";
+
+  var PAYMENT_METHODS = ["Pix", "Cartão", "Dinheiro", "Outro"];
+  var CATEGORIES = [
+    "Veterinário e exames", "Remédios", "Ração e comida", "Banho e tosa",
+    "Brinquedos e acessórios", "Plano de saúde", "Outro"
+  ];
+  var KIND_META = {
+    veterinario: {label:"Veterinário", icon:"stethoscope"},
+    exame:       {label:"Exame", icon:"flask"},
+    remedio:     {label:"Remédio", icon:"pill"},
+    compra:      {label:"Compra", icon:"bag"},
+    cuidado:     {label:"Cuidado", icon:"heart"},
+    outro:       {label:"Outro", icon:"sparkles"}
+  };
+  var STATUS_META = {feito:"Feito", aguardando:"Aguardando", pendente:"Pendente"};
+
+  /* ícones Lucide (mesmos do original) */
+  var ICONS = {
+    paw:'<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+    pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+    list:'<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+    wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    calendar:'<path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/>',
+    undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+    card:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    stethoscope:'<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+    flask:'<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>',
+    bag:'<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
+    heart:'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+    sparkles:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+    scale:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
+  };
+  function icon(name, size){
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
+  }
+
+  /* ---------- utilidades (iguais ao original) ---------- */
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmtBRL(cents){
+    return (cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  }
+  function fmtDate(date){
+    return new Date(date+"T12:00:00").toLocaleDateString("pt-BR",
+      {day:"2-digit",month:"2-digit",year:"numeric"});
+  }
+  function fmtTime(iso){
+    return new Date(iso).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  }
+  function fmtDayTime(date){
+    var now = new Date();
+    var sameDay = function(a,b){
+      return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+    };
+    var tomorrow = new Date(now); tomorrow.setDate(now.getDate()+1);
+    var time = date.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    if(sameDay(date,now)) return "hoje às "+time;
+    if(sameDay(date,tomorrow)) return "amanhã às "+time;
+    return date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+time;
+  }
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function dateStr(d){
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function todayStr(){ return dateStr(new Date()); }
+  function parseReaisToCents(value){
+    var cleaned = value.replace(/[R$\s]/g,"").replace(/\./g,"").replace(",",".");
+    var n = Number(cleaned);
+    if(!Number.isFinite(n) || n <= 0) return null;
+    return Math.round(n*100);
+  }
+  function centsToInput(cents){ return (cents/100).toFixed(2).replace(".",","); }
+  function parseDecimal(value){
+    var n = Number(value.replace(",","."));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  /* ---------- seed fictício (mesmas quantidades do original, datas relativas) ---------- */
+  function seed(){
+    var now = Date.now(), H = 3600000, D = 86400000;
+    function daysAgo(n){ return dateStr(new Date(now - n*D)); }
+    function daysAhead(n){ return dateStr(new Date(now + n*D)); }
+    function dose(id, hoursAgo){ return {id:id, takenAt:new Date(now - hoursAgo*H).toISOString(), note:""}; }
+    var today = new Date();
+    var expDay = Math.max(1, today.getDate()-3);
+    var expDate = today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(expDay);
+    return {
+      profile:{
+        name:"Luna", breed:"Sem raça definida", sex:"Fêmea", ageLabel:"2 anos e 3 meses",
+        weightKg:12.4, microchip:"000.000.000.000", healthPlan:"Plano Pet Exemplo",
+        notes:"Dados fictícios de exemplo. Gosta de passeios no fim da tarde e de dormir no tapete da sala."
+      },
+      medications:[
+        {id:1, name:"Vitamina de exemplo", dosage:"1 comprimido mastigável",
+         intervalHours:24, durationDays:7, totalDoses:7,
+         startDate:dateStr(new Date(now-50*H)), instructions:"Uso oral, junto com a comida da manhã. Exemplo fictício.",
+         active:true, doses:[dose(1,50), dose(2,26), dose(3,2)]},
+        {id:2, name:"Probiótico de exemplo", dosage:"1 sachê",
+         intervalHours:12, durationDays:5, totalDoses:10,
+         startDate:dateStr(new Date(now-38*H)), instructions:"Misturar na ração. Exemplo fictício.",
+         active:true, doses:[dose(4,38), dose(5,26), dose(6,14)]}
+      ],
+      tasks:[
+        {id:1, title:"Comprar ração de exemplo", detail:"Pacote guardado no armário.", done:true, dueDate:null},
+        {id:2, title:"Agendar retorno de exemplo", detail:"Retorno marcado na clínica fictícia.", done:true, dueDate:null},
+        {id:3, title:"Comprar antipulgas de exemplo", detail:"Conferir a faixa de peso antes de comprar.", done:false, dueDate:daysAhead(5)}
+      ],
+      expenses:[
+        {id:1, description:"Ração de exemplo — pacote do mês", amountCents:14990,
+         paymentMethod:"Pix", category:"Ração e comida", date:expDate, note:"Compra fictícia de exemplo"},
+        {id:2, description:"Banho e tosa de exemplo", amountCents:8990,
+         paymentMethod:"Cartão", category:"Banho e tosa", date:todayStr(), note:""}
+      ],
+      events:[
+        {id:1, kind:"compra", title:"Compra de ração de exemplo",
+         description:"Pacote de ração de exemplo para o mês.", date:daysAgo(5), status:"feito"},
+        {id:2, kind:"exame", title:"Exames de rotina de exemplo",
+         description:"Resultados fictícios dentro do esperado; repetir em seis meses, no exemplo.",
+         date:daysAgo(3), status:"aguardando"},
+        {id:3, kind:"veterinario", title:"Consulta de rotina de exemplo",
+         description:"Clínica Veterinária Exemplo. Luna estava bem no exame clínico fictício.",
+         date:daysAgo(2), status:"feito"},
+        {id:4, kind:"cuidado", title:"Banho agendado de exemplo",
+         description:"Banho e tosa fictícios marcados para os próximos dias.",
+         date:daysAhead(4), status:"pendente"}
+      ]
+    };
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return seed();
+      var data = JSON.parse(raw);
+      if(!data || !data.profile || !Array.isArray(data.medications) ||
+         !Array.isArray(data.tasks) || !Array.isArray(data.expenses) ||
+         !Array.isArray(data.events)) return seed();
+      return data;
+    }catch(e){ return seed(); }
+  }
+  var state = load();
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  save();
+
+  var openForm = null;        /* "event" | "expense" | "medication" | "task" | "profile" */
+  var editingEvent = null;
+  var editingExpense = null;
+  var confirming = null;      /* "med:1" | "task:1" | "expense:1" | "event:1" */
+  var notice = "";
+
+  function nextId(list){
+    return list.reduce(function(m,x){ return Math.max(m,x.id); },0)+1;
+  }
+  function sortedTasks(){
+    return state.tasks.slice().sort(function(a,b){
+      return (a.done-b.done) || (b.id-a.id);
+    });
+  }
+  function sortedByDate(list){
+    return list.slice().sort(function(a,b){
+      return a.date < b.date ? 1 : a.date > b.date ? -1 : b.id-a.id;
+    });
+  }
+
+  /* ---------- peças de interface ---------- */
+  function sectionHead(iconName, title, actionHTML){
+    return '<div class="section-head"><h2 class="font-display"><span class="ic">'
+      + icon(iconName,22) + '</span>' + title + '</h2>' + (actionHTML||"") + '</div>';
+  }
+  function addButton(label, form){
+    return '<button type="button" class="add-btn" data-action="toggle-form" data-form="'+form+'">'
+      + icon("plus",16) + ' ' + label + '</button>';
+  }
+  function confirmDelete(key, label){
+    if(confirming !== key){
+      return '<button type="button" class="icon-btn" aria-label="'+esc(label)
+        + '" data-action="ask-delete" data-key="'+key+'">' + icon("trash",18) + '</button>';
+    }
+    return '<span class="confirm-del">'
+      + '<button type="button" class="yes" data-action="confirm-delete" data-key="'+key+'">Excluir</button>'
+      + '<button type="button" class="icon-btn" aria-label="Cancelar exclusão" data-action="cancel-delete">'
+      + icon("x",18) + '</button></span>';
+  }
+  function field(label, inner){
+    return '<div class="field"><label>'+label+'</label>'+inner+'</div>';
+  }
+  function formShell(id, title, submitLabel, fieldsHTML){
+    return '<form class="shell" id="'+id+'" novalidate><h3 class="font-display">'+title+'</h3>'
+      + '<div class="fields">'+fieldsHTML+'</div>'
+      + '<p class="form-error" role="alert" hidden></p>'
+      + '<div class="form-actions">'
+      + '<button type="submit" class="btn-submit">'+submitLabel+'</button>'
+      + '<button type="button" class="btn-cancel" data-action="cancel-form">Cancelar</button>'
+      + '</div></form>';
+  }
+  function options(list, selected){
+    var all = list.indexOf(selected) >= 0 ? list : [selected].concat(list);
+    return all.map(function(o){
+      return '<option value="'+esc(o)+'"'+(o===selected?" selected":"")+'>'+esc(o)+'</option>';
+    }).join("");
+  }
+
+  /* ---------- formulários ---------- */
+  function medicationForm(){
+    var suggested = Math.round((24/24)*7);
+    return formShell("form-medication", "Novo remédio em curso", "Cadastrar remédio",
+      field("Nome do remédio",
+        '<input class="input" name="name" aria-label="Nome do remédio" placeholder="Ex.: Vitamina de exemplo">')
+      + '<div class="grid2">'
+      +   field("Dose", '<input class="input" name="dosage" aria-label="Dose do remédio" placeholder="Ex.: 1 comprimido">')
+      +   field("Início", '<input class="input" name="startDate" aria-label="Data de início do remédio" type="date" value="'+todayStr()+'">')
+      + '</div>'
+      + '<div class="grid3">'
+      +   field("A cada (horas)", '<input class="input" name="intervalHours" aria-label="Intervalo em horas" value="24">')
+      +   field("Por (dias)", '<input class="input" name="durationDays" aria-label="Duração em dias" value="7">')
+      +   field("Total de doses", '<input class="input" name="totalDoses" aria-label="Total de doses" placeholder="'+suggested+'">')
+      + '</div>'
+      + '<p class="form-hint" id="med-hint">Pelo intervalo e duração, são '+suggested+' doses no total. Deixa em branco para usar isso.</p>'
+      + field("Instruções (opcional)",
+          '<input class="input" name="instructions" aria-label="Instruções do remédio" placeholder="Ex.: uso oral, junto com comida">')
+    );
+  }
+  function taskForm(){
+    return formShell("form-task", "Nova pendência", "Adicionar pendência",
+      field("O que precisa fazer",
+        '<input class="input" name="title" aria-label="Título da pendência" placeholder="Ex.: comprar ração">')
+      + field("Detalhe (opcional)",
+          '<input class="input" name="detail" aria-label="Detalhe da pendência" placeholder="Ex.: pacote de 10 kg">')
+      + field("Para quando (opcional)",
+          '<input class="input" name="dueDate" aria-label="Data da pendência" type="date">')
+    );
+  }
+  function expenseForm(){
+    var e = editingExpense;
+    return formShell("form-expense", e ? "Editar gasto" : "Novo gasto com a Luna",
+      e ? "Salvar gasto" : "Registrar gasto",
+      field("O que foi",
+        '<input class="input" name="description" aria-label="O que foi o gasto" placeholder="Ex.: pacote de ração" value="'+esc(e?e.description:"")+'">')
+      + '<div class="grid2">'
+      +   field("Valor (R$)", '<input class="input" name="amount" aria-label="Valor em reais" inputmode="decimal" placeholder="0,00" value="'+(e?centsToInput(e.amountCents):"")+'">')
+      +   field("Data", '<input class="input" name="date" aria-label="Data do gasto" type="date" value="'+(e?e.date:todayStr())+'">')
+      + '</div>'
+      + '<div class="grid-pay">'
+      +   field("Forma de pagamento", '<select class="input" name="paymentMethod" aria-label="Forma de pagamento">'
+            + options(PAYMENT_METHODS, e?e.paymentMethod:"Pix") + '</select>')
+      +   field("Categoria", '<select class="input" name="category" aria-label="Categoria do gasto">'
+            + options(CATEGORIES, e?e.category:CATEGORIES[0]) + '</select>')
+      + '</div>'
+      + field("Observação (opcional)",
+          '<input class="input" name="note" aria-label="Observação do gasto" placeholder="Ex.: compra do mês" value="'+esc(e?e.note:"")+'">')
+    );
+  }
+  function eventForm(){
+    var e = editingEvent;
+    var kindOpts = Object.keys(KIND_META).map(function(k){
+      return '<option value="'+k+'"'+((e?e.kind:"veterinario")===k?" selected":"")+'>'+KIND_META[k].label+'</option>';
+    }).join("");
+    var statusOpts = Object.keys(STATUS_META).map(function(s){
+      return '<option value="'+s+'"'+((e?e.status:"feito")===s?" selected":"")+'>'+STATUS_META[s]+'</option>';
+    }).join("");
+    return formShell("form-event", e ? "Editar evento" : "Novo evento na linha do tempo",
+      e ? "Salvar evento" : "Adicionar evento",
+      field("Título",
+        '<input class="input" name="title" aria-label="Título do evento" placeholder="Ex.: retorno no veterinário" value="'+esc(e?e.title:"")+'">')
+      + '<div class="grid3">'
+      +   field("Tipo", '<select class="input" name="kind" aria-label="Tipo do evento">'+kindOpts+'</select>')
+      +   field("Status", '<select class="input" name="status" aria-label="Status do evento">'+statusOpts+'</select>')
+      +   field("Data", '<input class="input" name="date" aria-label="Data do evento" type="date" value="'+(e?e.date:todayStr())+'">')
+      + '</div>'
+      + field("Detalhes",
+          '<textarea class="input" name="description" aria-label="Detalhes do evento" placeholder="O que aconteceu, resultado, orientações do veterinário…">'+esc(e?e.description:"")+'</textarea>')
+    );
+  }
+  function profileForm(){
+    var p = state.profile;
+    function inp(name, label, value, extra){
+      return field(label, '<input class="input" name="'+name+'" aria-label="'+label+'" value="'+esc(value)+'"'+(extra||"")+'>');
+    }
+    return formShell("form-profile", "Editar perfil da Luna", "Salvar perfil",
+      '<div class="grid2">'
+      + inp("name","Nome",p.name)
+      + field("Peso (kg)", '<input class="input" name="weight" aria-label="Peso em kg" inputmode="decimal" value="'+p.weightKg.toFixed(2).replace(".",",")+'">')
+      + inp("breed","Raça",p.breed)
+      + inp("sex","Sexo",p.sex)
+      + inp("ageLabel","Idade",p.ageLabel,' placeholder="Ex.: 2 anos"')
+      + inp("healthPlan","Plano de saúde",p.healthPlan)
+      + '</div>'
+      + inp("microchip","Microchip",p.microchip)
+      + field("Observações",
+          '<textarea class="input short" name="notes" aria-label="Observações do perfil" placeholder="Alergias, manias, o que o veterinário pediu para observar…">'+esc(p.notes)+'</textarea>')
+    );
+  }
+
+  /* ---------- cartões ---------- */
+  function medicationCard(med){
+    var given = med.doses.length;
+    var complete = given >= med.totalDoses;
+    var last = med.doses[given-1];
+    var nextAt = last ? new Date(new Date(last.takenAt).getTime() + med.intervalHours*3600000) : null;
+    var overdue = !complete && nextAt !== null && nextAt.getTime() < Date.now();
+    var pct = Math.min(100, Math.round(given/Math.max(1,med.totalDoses)*100));
+    var status;
+    if(complete) status = '<p class="med-status complete">'+icon("check",16)+' Tratamento completo</p>';
+    else if(overdue) status = '<p class="med-status overdue">'+icon("alert",16)+' Dose atrasada — era '+fmtDayTime(nextAt)+'</p>';
+    else if(nextAt) status = '<p class="med-status">'+icon("calendar",16)+' Próxima dose '+fmtDayTime(nextAt)+'</p>';
+    else status = '<p class="med-status">'+icon("calendar",16)+' Primeira dose: dar e marcar aqui</p>';
+
+    var html = '<article class="card">'
+      + '<div class="med-head"><div style="min-width:0">'
+      +   '<h3 class="font-display">'+esc(med.name)+'</h3>'
+      +   '<p class="med-meta">'+esc(med.dosage)+' a cada '+med.intervalHours+'h • '+med.durationDays+' '
+      +     (med.durationDays===1?"dia":"dias")+' • desde '+fmtDate(med.startDate)+'</p>'
+      +   (med.instructions ? '<p class="med-inst">'+esc(med.instructions)+'</p>' : '')
+      + '</div>'
+      + confirmDelete("med:"+med.id, "Excluir remédio "+med.name)
+      + '</div>'
+      + '<div class="med-count-row">'
+      +   '<p class="med-count font-display">'+given+'<span>/'+med.totalDoses+' doses</span></p>'
+      +   status
+      + '</div>'
+      + '<div class="progress" role="progressbar" aria-valuenow="'+given+'" aria-valuemin="0" aria-valuemax="'+med.totalDoses
+      +   '" aria-label="Progresso de '+esc(med.name)+': '+given+' de '+med.totalDoses+' doses">'
+      +   '<i style="width:'+pct+'%"></i></div>';
+    if(med.doses.length > 0){
+      html += '<p class="last-doses">Últimas doses: ' + med.doses.slice(-4).map(function(d){
+        return new Date(d.takenAt).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})
+          + " " + fmtTime(d.takenAt);
+      }).join(" • ") + '</p>';
+    }
+    html += '<div class="med-actions">';
+    if(!complete){
+      html += '<button type="button" class="btn-give font-display" data-action="give-dose" data-id="'+med.id+'">'
+        + icon("check",19) + ' Dei agora</button>';
+    }
+    if(last){
+      html += '<button type="button" class="btn-soft" data-action="undo-dose" data-id="'+med.id+'">'
+        + icon("undo",16) + ' Desfazer última</button>';
+    }
+    html += '<button type="button" class="btn-soft" data-action="finish-med" data-id="'+med.id+'">Encerrar</button>'
+      + '</div></article>';
+    return html;
+  }
+
+  function taskRow(task){
+    return '<article class="task'+(task.done?" done":"")+'">'
+      + '<button type="button" class="task-check" role="checkbox" aria-checked="'+task.done+'" aria-label="'
+      +   esc(task.done ? "Reabrir pendência "+task.title : "Marcar como feita: "+task.title)
+      +   '" data-action="toggle-task" data-id="'+task.id+'">' + icon("check",18) + '</button>'
+      + '<div class="task-main">'
+      +   '<p class="task-title">'+esc(task.title)+'</p>'
+      +   (task.detail ? '<p class="task-detail">'+esc(task.detail)+'</p>' : '')
+      +   (task.dueDate ? '<p class="task-due">Para '+fmtDate(task.dueDate)+'</p>' : '')
+      + '</div>'
+      + confirmDelete("task:"+task.id, "Excluir pendência "+task.title)
+      + '</article>';
+  }
+
+  /* ---------- render ---------- */
+  var app = document.getElementById("app");
+  function render(){
+    var profile = state.profile;
+    var expenses = sortedByDate(state.expenses);
+    var events = sortedByDate(state.events);
+    var tasks = sortedTasks();
+    var totalCents = state.expenses.reduce(function(s,e){ return s+e.amountCents; },0);
+    var monthPrefix = todayStr().slice(0,7);
+    var monthCents = state.expenses
+      .filter(function(e){ return e.date.indexOf(monthPrefix)===0; })
+      .reduce(function(s,e){ return s+e.amountCents; },0);
+    var openTasks = state.tasks.filter(function(t){ return !t.done; });
+    var activeMeds = state.medications.filter(function(m){ return m.active; })
+      .sort(function(a,b){ return a.id-b.id; });
+    var finishedMeds = state.medications.filter(function(m){ return !m.active; })
+      .sort(function(a,b){ return a.id-b.id; });
+    var byPayment = [];
+    expenses.forEach(function(e){
+      var found = null;
+      byPayment.forEach(function(p){ if(p.method===e.paymentMethod) found = p; });
+      if(found) found.cents += e.amountCents;
+      else byPayment.push({method:e.paymentMethod, cents:e.amountCents});
+    });
+
+    var html = ''
+    + '<header><div class="hero">'
+    +   '<div class="hero-top">'
+    +     '<div class="hero-avatar">'+icon("paw",34)+'</div>'
+    +     '<div style="min-width:0">'
+    +       '<h1 class="font-display">'+esc(profile.name)+'</h1>'
+    +       '<p class="hero-sub">'+esc([profile.breed,profile.sex,profile.ageLabel].filter(Boolean).join(" • "))+'</p>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="hero-stats">'
+    +     '<div class="hero-stat"><p class="v font-display">'+profile.weightKg.toFixed(2).replace(".",",")+' kg</p><p class="l">Peso</p></div>'
+    +     '<div class="hero-stat"><p class="v font-display">'+fmtBRL(totalCents)+'</p><p class="l">Gasto total</p></div>'
+    +     '<div class="hero-stat"><p class="v font-display">'+openTasks.length+'</p><p class="l">Pendências</p></div>'
+    +   '</div>'
+    + '</div></header>'
+    + (notice ? '<p class="notice" role="status">'+esc(notice)+'</p>' : '')
+
+    /* Remédios */
+    + '<section class="first" aria-label="Remédios em curso">'
+    + sectionHead("pill","Remédios em curso", addButton("Remédio","medication"))
+    + (openForm==="medication" ? medicationForm() : '')
+    + (activeMeds.length===0 && openForm!=="medication"
+        ? '<p class="empty">Nenhum remédio em curso agora.</p>' : '')
+    + '<div class="stack">' + activeMeds.map(medicationCard).join("") + '</div>'
+    + (finishedMeds.length ? '<div class="finished stack-sm">' + finishedMeds.map(function(med){
+        return '<div class="row"><p>'+esc(med.name)+' — '+med.doses.length+'/'+med.totalDoses
+          + ' doses (encerrado)</p>'
+          + '<button type="button" class="btn-reactivate" data-action="reactivate-med" data-id="'+med.id+'">Reativar</button></div>';
+      }).join("") + '</div>' : '')
+    + '</section>'
+
+    /* Pendências */
+    + '<section aria-label="Pendências">'
+    + sectionHead("list","Pendências", addButton("Pendência","task"))
+    + (openForm==="task" ? taskForm() : '')
+    + (tasks.length===0 && openForm!=="task"
+        ? '<p class="empty">Nada pendente. Tudo em dia com a Luna.</p>' : '')
+    + '<div class="stack-sm">' + tasks.map(taskRow).join("") + '</div>'
+    + '</section>'
+
+    /* Gastos */
+    + '<section aria-label="Gastos">'
+    + sectionHead("wallet","Gastos com ela", addButton("Gasto","expense"))
+    + '<div class="card exp-summary"><div class="exp-totals">'
+    +   '<div><p class="exp-label">Total gasto</p>'
+    +   '<p class="exp-total font-display">'+fmtBRL(totalCents)+'</p></div>'
+    +   '<div class="exp-month"><p class="exp-label">Neste mês</p>'
+    +   '<p class="v font-display">'+fmtBRL(monthCents)+'</p></div>'
+    + '</div>'
+    + (byPayment.length ? '<div class="pay-chips">' + byPayment.map(function(p){
+        return '<span class="pay-chip"><span class="ic">'+icon("card",15)+'</span>'
+          + esc(p.method)+': '+fmtBRL(p.cents)+'</span>';
+      }).join("") + '</div>' : '')
+    + '</div>'
+    + (openForm==="expense" ? expenseForm() : '')
+    + (expenses.length===0 && openForm!=="expense"
+        ? '<p class="empty">Nenhum gasto registrado ainda.</p>' : '')
+    + '<div class="stack-sm">' + expenses.map(function(e){
+        return '<article class="card expense"><div class="expense-main">'
+          + '<p class="expense-desc">'+esc(e.description)+'</p>'
+          + '<p class="expense-meta">'+fmtDate(e.date)+' • '+esc(e.paymentMethod)+' • '+esc(e.category)+'</p>'
+          + (e.note ? '<p class="expense-note">'+esc(e.note)+'</p>' : '')
+          + '</div>'
+          + '<p class="expense-amount font-display">'+fmtBRL(e.amountCents)+'</p>'
+          + '<button type="button" class="icon-btn" aria-label="Editar gasto '+esc(e.description)
+          +   '" data-action="edit-expense" data-id="'+e.id+'">'+icon("pencil",18)+'</button>'
+          + confirmDelete("expense:"+e.id, "Excluir gasto "+e.description)
+          + '</article>';
+      }).join("") + '</div>'
+    + '</section>'
+
+    /* Linha do tempo */
+    + '<section aria-label="Linha do tempo">'
+    + sectionHead("history","Linha do tempo", addButton("Evento","event"))
+    + (openForm==="event" ? eventForm() : '')
+    + (events.length===0 && openForm!=="event"
+        ? '<p class="empty">Nenhum evento ainda. Registra a próxima ida ao veterinário, compra ou cuidado.</p>' : '')
+    + '<div class="stack-sm">' + events.map(function(e){
+        var meta = KIND_META[e.kind] || KIND_META.outro;
+        return '<article class="card event">'
+          + '<div class="event-icon">'+icon(meta.icon,18)+'</div>'
+          + '<div class="event-main">'
+          +   '<p class="event-title">'+esc(e.title)+'</p>'
+          +   '<p class="event-meta"><span>'+fmtDate(e.date)+' • '+meta.label+'</span>'
+          +   '<span class="status-chip'+(e.status==="feito"?" feito":"")+'">'+STATUS_META[e.status]+'</span></p>'
+          +   (e.description ? '<p class="event-desc">'+esc(e.description)+'</p>' : '')
+          + '</div>'
+          + '<button type="button" class="icon-btn" aria-label="Editar evento '+esc(e.title)
+          +   '" data-action="edit-event" data-id="'+e.id+'">'+icon("pencil",18)+'</button>'
+          + confirmDelete("event:"+e.id, "Excluir evento "+e.title)
+          + '</article>';
+      }).join("") + '</div>'
+    + '</section>'
+
+    /* Perfil */
+    + '<section aria-label="Perfil da Luna">'
+    + sectionHead("paw","Perfil dela",
+        '<button type="button" class="add-btn" data-action="toggle-form" data-form="profile">'
+        + icon("pencil",15) + ' Editar</button>')
+    + (openForm==="profile" ? profileForm()
+      : '<div class="card"><dl class="profile">'
+        + '<div class="profile-row"><dt><span class="ic">'+icon("scale",16)+'</span> Peso</dt>'
+        +   '<dd class="big font-display">'+profile.weightKg.toFixed(2).replace(".",",")+' kg</dd></div>'
+        + '<div class="profile-row"><dt><span class="ic">'+icon("shield",16)+'</span> Plano de saúde</dt>'
+        +   '<dd>'+esc(profile.healthPlan || "—")+'</dd></div>'
+        + '<div class="profile-row"><dt>Microchip</dt>'
+        +   '<dd class="mono">'+esc(profile.microchip || "—")+'</dd></div>'
+        + '<div class="profile-row"><dt>Raça / sexo / idade</dt>'
+        +   '<dd>'+esc([profile.breed,profile.sex,profile.ageLabel].filter(Boolean).join(" • "))+'</dd></div>'
+        + (profile.notes
+            ? '<div class="profile-notes"><dt>Observações</dt><dd>'+esc(profile.notes)+'</dd></div>' : '')
+        + '</dl></div>')
+    + '</section>';
+
+    app.innerHTML = html;
+  }
+
+  /* ---------- ações ---------- */
+  function findMed(id){
+    return state.medications.filter(function(m){ return m.id===id; })[0];
+  }
+  app.addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-action]");
+    if(!btn) return;
+    var action = btn.getAttribute("data-action");
+    var id = Number(btn.getAttribute("data-id"));
+
+    if(action==="toggle-form"){
+      var form = btn.getAttribute("data-form");
+      if(form==="expense") editingExpense = null;
+      if(form==="event") editingEvent = null;
+      openForm = openForm===form ? null : form;
+      confirming = null;
+      render();
+    }
+    else if(action==="cancel-form"){
+      openForm = null; editingEvent = null; editingExpense = null;
+      render();
+    }
+    else if(action==="edit-expense"){
+      editingExpense = state.expenses.filter(function(e){ return e.id===id; })[0] || null;
+      openForm = "expense"; confirming = null; render();
+    }
+    else if(action==="edit-event"){
+      editingEvent = state.events.filter(function(e){ return e.id===id; })[0] || null;
+      openForm = "event"; confirming = null; render();
+    }
+    else if(action==="give-dose"){
+      var med = findMed(id);
+      if(med && med.doses.length < med.totalDoses){
+        var doseId = state.medications.reduce(function(m,x){
+          return x.doses.reduce(function(mm,d){ return Math.max(mm,d.id); }, m);
+        },0)+1;
+        med.doses.push({id:doseId, takenAt:new Date().toISOString(), note:""});
+        notice = "Dose registrada. Boa, Luna!";
+        save(); render();
+      }
+    }
+    else if(action==="undo-dose"){
+      var med2 = findMed(id);
+      if(med2 && med2.doses.length){
+        med2.doses.pop();
+        notice = "Registro de dose desfeito.";
+        save(); render();
+      }
+    }
+    else if(action==="finish-med"){
+      var med3 = findMed(id);
+      if(med3){ med3.active = false; save(); render(); }
+    }
+    else if(action==="reactivate-med"){
+      var med4 = findMed(id);
+      if(med4){ med4.active = true; save(); render(); }
+    }
+    else if(action==="toggle-task"){
+      state.tasks.forEach(function(t){ if(t.id===id) t.done = !t.done; });
+      save(); render();
+    }
+    else if(action==="ask-delete"){
+      confirming = btn.getAttribute("data-key");
+      render();
+    }
+    else if(action==="cancel-delete"){
+      confirming = null;
+      render();
+    }
+    else if(action==="confirm-delete"){
+      var parts = btn.getAttribute("data-key").split(":");
+      var kind = parts[0], delId = Number(parts[1]);
+      if(kind==="med") state.medications = state.medications.filter(function(m){ return m.id!==delId; });
+      if(kind==="task") state.tasks = state.tasks.filter(function(t){ return t.id!==delId; });
+      if(kind==="expense") state.expenses = state.expenses.filter(function(e){ return e.id!==delId; });
+      if(kind==="event") state.events = state.events.filter(function(e){ return e.id!==delId; });
+      confirming = null;
+      save(); render();
+    }
+  });
+
+  /* dica de doses sugeridas, sem perder o foco */
+  app.addEventListener("input", function(ev){
+    if(ev.target.closest && ev.target.closest("#form-medication")){
+      var form = document.getElementById("form-medication");
+      var interval = Number(form.elements.intervalHours.value);
+      var days = Number(form.elements.durationDays.value);
+      var suggested = interval > 0 && days > 0 ? Math.round((24/interval)*days) : 0;
+      var hint = document.getElementById("med-hint");
+      form.elements.totalDoses.placeholder = suggested > 0 ? String(suggested) : "";
+      if(hint){
+        if(suggested > 0 && !form.elements.totalDoses.value){
+          hint.hidden = false;
+          hint.textContent = "Pelo intervalo e duração, são "+suggested
+            +" doses no total. Deixa em branco para usar isso.";
+        }else{
+          hint.hidden = true;
+        }
+      }
+    }
+  });
+
+  function setError(form, message){
+    var el = form.querySelector(".form-error");
+    el.textContent = message;
+    el.hidden = !message;
+  }
+  function closeForm(){
+    openForm = null; editingEvent = null; editingExpense = null;
+    save(); render();
+  }
+
+  app.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var form = ev.target;
+    var f = form.elements;
+
+    if(form.id==="form-medication"){
+      var name = f.name.value.trim(), dosage = f.dosage.value.trim();
+      if(!name) return setError(form,"Escreve o nome do remédio.");
+      if(!dosage) return setError(form,"Escreve a dose, ex.: 1 comprimido, 1 sachê.");
+      var interval = Number(f.intervalHours.value);
+      var days = Number(f.durationDays.value);
+      var suggested = interval > 0 && days > 0 ? Math.round((24/interval)*days) : 0;
+      var total = f.totalDoses.value ? Number(f.totalDoses.value) : suggested;
+      if(!Number.isInteger(interval) || interval < 1)
+        return setError(form,"Intervalo em horas precisa ser um número inteiro, ex.: 8 ou 24.");
+      if(!Number.isInteger(days) || days < 1) return setError(form,"Confere a duração em dias.");
+      if(!Number.isInteger(total) || total < 1) return setError(form,"Confere o total de doses.");
+      if(!f.startDate.value) return setError(form,"Escolhe a data de início.");
+      state.medications.push({
+        id:nextId(state.medications), name:name, dosage:dosage,
+        intervalHours:interval, durationDays:days, totalDoses:total,
+        startDate:f.startDate.value, instructions:f.instructions.value.trim(),
+        active:true, doses:[]
+      });
+      closeForm();
+    }
+    else if(form.id==="form-task"){
+      var title = f.title.value.trim();
+      if(!title) return setError(form,"Escreve o que precisa fazer.");
+      state.tasks.push({
+        id:nextId(state.tasks), title:title, detail:f.detail.value.trim(),
+        done:false, dueDate:f.dueDate.value || null
+      });
+      closeForm();
+    }
+    else if(form.id==="form-expense"){
+      var description = f.description.value.trim();
+      if(!description) return setError(form,"Escreve o que foi o gasto.");
+      var cents = parseReaisToCents(f.amount.value);
+      if(cents === null) return setError(form,"Confere o valor, ex.: 30,00.");
+      if(!f.date.value) return setError(form,"Escolhe a data do gasto.");
+      var data = {
+        description:description, amountCents:cents,
+        paymentMethod:f.paymentMethod.value, category:f.category.value,
+        date:f.date.value, note:f.note.value.trim()
+      };
+      if(editingExpense){
+        state.expenses.forEach(function(e){
+          if(e.id===editingExpense.id) Object.assign(e, data);
+        });
+      }else{
+        data.id = nextId(state.expenses);
+        state.expenses.push(data);
+      }
+      closeForm();
+    }
+    else if(form.id==="form-event"){
+      var evTitle = f.title.value.trim();
+      if(!evTitle) return setError(form,"Escreve o título do evento.");
+      if(!f.date.value) return setError(form,"Escolhe a data.");
+      var evData = {
+        kind:f.kind.value, title:evTitle, description:f.description.value.trim(),
+        date:f.date.value, status:f.status.value
+      };
+      if(editingEvent){
+        state.events.forEach(function(e){
+          if(e.id===editingEvent.id) Object.assign(e, evData);
+        });
+      }else{
+        evData.id = nextId(state.events);
+        state.events.push(evData);
+      }
+      closeForm();
+    }
+    else if(form.id==="form-profile"){
+      var pName = f.name.value.trim();
+      if(!pName) return setError(form,"O nome não pode ficar vazio.");
+      var weightKg = parseDecimal(f.weight.value);
+      if(weightKg === null) return setError(form,"Confere o peso, ex.: 12,40.");
+      state.profile = {
+        name:pName, breed:f.breed.value.trim(), sex:f.sex.value.trim(),
+        ageLabel:f.ageLabel.value.trim(), weightKg:weightKg,
+        microchip:f.microchip.value.trim(), healthPlan:f.healthPlan.value.trim(),
+        notes:f.notes.value.trim()
+      };
+      closeForm();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
